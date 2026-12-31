@@ -155,5 +155,6 @@ docker build --build-arg GCC_IMAGE="gcc:$GCC_VERSION" \
 `.gitlab-ci.yml` builds the same `Dockerfile` (amd64 only, both minors) with Kaniko for a
 private registry; it is not needed to use the published images. It resolves versions the
 same way and runs on a GitLab pipeline schedule, manually, or when those files change. Each
-scheduled run rebuilds both minors. It pushes the exact tag, the `3.Nt-ubuntu26.04` minor
+scheduled run rebuilds both minors without a layer cache so both stages install current
+Ubuntu packages. It pushes the exact tag, the `3.Nt-ubuntu26.04` minor
 tag, `latest` (newest minor) and a `<commit>-py3.N` tag used by its test job.
