@@ -69,8 +69,8 @@ build-image:
     - echo "building $destinations"
     - mkdir -p /kaniko/.docker
     - printf '{"auths":{"192.168.1.202:5000":{}}}\n' > /kaniko/.docker/config.json
-    # --compressed-caching=false: the copied GCC toolchain layer is large and kaniko's
-    # in-memory compression is a known OOM source under pod memory limits.
+    # Re-run both apt steps on every rebuild. Kaniko's default cache lifetime
+    # exceeds the weekly interval and a cache hit skips the package refresh.
     # Retries: the cluster has documented intermittent egress packet loss.
     - >
       /kaniko/executor
@@ -85,9 +85,8 @@ build-image:
       --digest-file "$CI_PROJECT_DIR/image-digest.txt"
       --insecure
       --skip-tls-verify
-      --cache=true
+      --cache=false
       --snapshot-mode=redo
-      --compressed-caching=false
       --image-download-retry=3
       --push-retry=3
     # Suffixed by minor: test-image needs every build-image job, so dotenv keys must not collide.
